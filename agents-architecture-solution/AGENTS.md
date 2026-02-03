@@ -15,7 +15,7 @@ The workflow implements a **coordinator-led multi-agent architecture** where Cla
 **No Virtual Environment Required**:
 - This workflow does not have Python code or `requirements.txt`
 - Uses Claude Code's native agent system through markdown specifications
-- All agents are defined as `.md` files under `agents-architecture-solution/` and `commands-architecture-solution/`
+- All agents are defined as `.md` files under `agents/` and `commands/`
 
 **Usage Requirements**:
 - Claude Code CLI (claude.ai/code)
@@ -26,15 +26,15 @@ The workflow implements a **coordinator-led multi-agent architecture** where Cla
 ### Directory Layout
 
 ```
-4-prompts-e-workflow-de-agentes/
-├── agents-architecture-solution/
+agents-architecture-solution/
+├── agents/
 │   ├── solution-orchestrator.md      # Coordination and manifest management
 │   ├── problem-analyst.md            # Problem decomposition and analysis
 │   ├── requirements-extractor.md     # Requirements extraction and prioritization
 │   ├── solution-architect.md         # Architecture solution proposals
 │   ├── cost-evaluator.md             # Cost and complexity analysis
 │   └── tech-stack-advisor.md         # Technology recommendations
-└── commands-architecture-solution/
+└── commands/
     └── run-architecture-solution.md  # Full workflow orchestration
 ```
 
