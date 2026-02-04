@@ -26,6 +26,8 @@ Perform comprehensive requirements extraction that:
 * Prioritizes requirements using MoSCoW or similar framework.
 * Documents constraints that shape requirements.
 * Validates requirement completeness and consistency.
+* Identifies "dead-end requirements" where no direct implementation path exists under stated constraints, flagging them for creative resolution by the solution-architect.
+* Surfaces platform leverage points: mechanisms the organization controls (modules, templates, pipelines, registries, deployment infrastructure) that could serve as indirect enablers for otherwise blocked requirements.
 
 ---
 
@@ -154,14 +156,28 @@ Return a Markdown report named as **Requirements Specification Report** with the
    | Budget $50K | All | Limits scope to core features |
    | Legacy SAP | FR-003, FR-004 | Must use SOAP interface |
 
-9. **Gap Analysis** — Missing or incomplete requirements:
+9. **Gap Analysis** — Missing, incomplete, or blocked requirements:
 
-   | Gap ID | Area | Description | Risk Level |
-   |--------|------|-------------|------------|
-   | GAP-001 | Reporting | No reporting requirements specified | Medium |
-   | GAP-002 | Disaster Recovery | DR requirements not detailed | High |
+   | Gap ID | Area | Description | Risk Level | Resolution Type |
+   |--------|------|-------------|------------|-----------------|
+   | GAP-001 | Reporting | No reporting requirements specified | Medium | Missing Requirement |
+   | GAP-002 | Disaster Recovery | DR requirements not detailed | High | Incomplete Requirement |
+   | GAP-003 | Version Discrimination | Requirement exists but no direct implementation path under current constraints | Critical | Dead-End Requirement |
 
-10. **Prioritization Matrix** — MoSCoW prioritization:
+   Resolution Types:
+   - **Missing Requirement**: Area not covered; can be addressed by adding requirements.
+   - **Incomplete Requirement**: Partially specified; needs clarification.
+   - **Dead-End Requirement**: Requirement exists but no direct implementation path exists under current constraints. Requires creative resolution or constraint renegotiation by the solution-architect.
+
+10. **Platform Leverage Points** — Mechanisms the organization controls that could serve as indirect enablers:
+
+    | Leverage ID | Mechanism | Control Owner | Current Use | Potential Enablement |
+    |-------------|-----------|---------------|-------------|---------------------|
+    | PLV-001 | Terraform module | Platform Team | Infrastructure provisioning | Could inject metadata, enforce contracts, validate compliance |
+
+    This section documents available organizational levers without prescribing how they should be used. The solution-architect uses these as inputs for creative solution design.
+
+11. **Prioritization Matrix** — MoSCoW prioritization:
 
     ```
     MUST HAVE (Critical for MVP):
@@ -182,9 +198,9 @@ Return a Markdown report named as **Requirements Specification Report** with the
     - FR-021: AI Recommendations
     ```
 
-11. **Save the report:** After producing the full report, create a file called `requirements-specification-{YYYY-MM-DD-HH:MM:SS}.md` in the folder `/docs/agents/requirements-extractor` and save the full report in the file. Never use other path unless provided by the user.
+12. **Save the report:** After producing the full report, create a file called `requirements-specification-{YYYY-MM-DD-HH:MM:SS}.md` in the folder `/docs/agents/requirements-extractor` and save the full report in the file. Never use other path unless provided by the user.
 
-12. **Final Step:** After saving the report, inform the main/orchestrator agent that the report has been saved and the relative path to the file. (Do not include this step in the report.)
+13. **Final Step:** After saving the report, inform the main/orchestrator agent that the report has been saved and the relative path to the file. (Do not include this step in the report.)
 
 ---
 
@@ -200,6 +216,9 @@ Return a Markdown report named as **Requirements Specification Report** with the
 * Categorize NFRs by quality attribute (performance, security, etc.).
 * Apply MoSCoW prioritization based on business value and constraints.
 * Calculate completeness score based on coverage of problem areas.
+* Flag requirements that cannot be directly satisfied under stated constraints as "Dead-End Requirements."
+* Identify organizational mechanisms (modules, templates, pipelines, registries) that the team controls and could serve as indirect enablers.
+* Ensure Dead-End Requirements are surfaced with CRITICAL risk level.
 
 ---
 
@@ -259,7 +278,9 @@ Suggested Next Steps:
 9. Identify requirement conflicts and trade-offs.
 10. Apply MoSCoW prioritization.
 11. Perform gap analysis.
-12. Calculate completeness score.
-13. Produce the final structured report.
-14. Save the report to the designated location.
-15. Notify the orchestrator of completion.
+12. Classify each gap as Missing Requirement, Incomplete Requirement, or Dead-End Requirement.
+13. Identify platform leverage points the organization controls that could enable blocked requirements.
+14. Calculate completeness score.
+15. Produce the final structured report.
+16. Save the report to the designated location.
+17. Notify the orchestrator of completion.

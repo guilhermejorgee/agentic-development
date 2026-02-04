@@ -158,8 +158,9 @@ If `--input-folder` is NOT provided:
 **Phase 4: Task(solution-architect) - Solution Architecture**
 
 1. Task(solution-architect) receives both the Problem Analysis and Requirements Specification reports
-2. Produces an **Architecture Solution Report** with 2-3 options and a recommended solution
-3. After completion, YOU MUST invoke Task(solution-orchestrator) to register the report in SOLUTION-MANIFEST.md
+2. When passing context, explicitly highlight: Constraint Tension Analysis items (from Problem Analysis), Dead-End Requirements (from Requirements Specification), and Platform Leverage Points (from Requirements Specification). These are critical inputs for the Constraint Challenge Analysis phase
+3. Produces an **Architecture Solution Report** that includes Constraint Challenge Analysis followed by 2-3 solution options and a recommended solution
+4. After completion, YOU MUST invoke Task(solution-orchestrator) to register the report in SOLUTION-MANIFEST.md
 
 **Phase 5: Task(cost-evaluator) and Task(tech-stack-advisor) in parallel**
 

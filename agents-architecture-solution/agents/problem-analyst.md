@@ -26,6 +26,8 @@ Perform a comprehensive problem analysis that:
 * Highlights ambiguities, risks, and unknowns in the problem statement.
 * Establishes success criteria and measurable outcomes.
 * Determines the problem scope and boundaries.
+* Classifies each constraint by nature: **Hard** (physical/technical impossibility), **Policy** (organizational rule that could theoretically change), or **Assumed** (inferred from context but not explicitly confirmed as immovable).
+* Identifies **constraint tensions** where a stated requirement appears fundamentally unsatisfiable under stated constraints, flagging these as critical findings for downstream agents.
 
 ---
 
@@ -82,17 +84,21 @@ Return a Markdown report named as **Problem Analysis Report** with these section
 
    ```
    Business Constraints:
-   | Constraint Type | Description | Impact Level | Flexibility |
-   |-----------------|-------------|--------------|-------------|
-   | Budget | Maximum $50,000 | High | Low |
-   | Timeline | MVP in 3 months | Critical | None |
+   | Constraint Type | Description | Impact Level | Flexibility | Nature | Indirect Addressability |
+   |-----------------|-------------|--------------|-------------|--------|------------------------|
+   | Budget | Maximum $50,000 | High | Low | Hard | N/A |
+   | Timeline | MVP in 3 months | Critical | None | Policy | N/A |
 
    Technical Constraints:
-   | Constraint Type | Description | Impact Level | Flexibility |
-   |-----------------|-------------|--------------|-------------|
-   | Legacy Integration | Must integrate with SAP ERP | High | None |
-   | Data Format | Must support XML and JSON | Medium | Low |
+   | Constraint Type | Description | Impact Level | Flexibility | Nature | Indirect Addressability |
+   |-----------------|-------------|--------------|-------------|--------|------------------------|
+   | Legacy Integration | Must integrate with SAP ERP | High | None | Hard | N/A |
+   | Code Modification | Cannot modify server code | Critical | Low | Policy | Could create conditions where code change becomes necessary for system to function |
    ```
+
+   Column definitions:
+   - **Nature**: `Hard` (physical/technical impossibility -- e.g., laws of physics, protocol limitations, cannot access another company's servers), `Policy` (organizational rule enforced by choice -- e.g., security policies, team boundaries, approval processes), or `Assumed` (constraint inferred from context but not explicitly stated as immutable).
+   - **Indirect Addressability**: For Policy and Assumed constraints, briefly note whether the constraint could be addressed indirectly (e.g., by creating conditions where a third party voluntarily or necessarily takes action). For Hard constraints, mark `N/A`.
 
 6. **Requirements Extraction** — Explicit and implicit requirements:
 
@@ -130,16 +136,30 @@ Return a Markdown report named as **Problem Analysis Report** with these section
    - Assumption 2
    ```
 
-10. **Success Metrics** — Measurable criteria for problem resolution:
+10. **Constraint Tension Analysis** — Situations where stated requirements conflict with stated constraints in ways that may require creative resolution:
+
+    | Tension ID | Requirement(s) | Constraint(s) | Nature of Tension | Observations |
+    |------------|----------------|---------------|-------------------|--------------|
+    | CT-001 | Requirement X | Constraint Y | Description of why requirement is unsatisfiable under constraint | Whether analogous situations exist in industry where similar constraints were addressed indirectly |
+
+    For each tension, document:
+    - Which requirement(s) cannot be fully satisfied under which constraint(s)
+    - Whether the constraint is Hard, Policy, or Assumed
+    - Whether analogous situations exist in the industry where similar constraints were addressed indirectly (e.g., health checks, schema registries, contract testing, CI/CD gate enforcement)
+    - Whether the organization controls any platform mechanism (modules, templates, pipelines, registries) that could create conditions for indirect resolution
+
+    This section strictly documents tensions and observations. It does not propose solutions.
+
+11. **Success Metrics** — Measurable criteria for problem resolution:
 
     | Metric | Target Value | Measurement Method |
     |--------|--------------|-------------------|
     | Concurrent users | 10,000+ | Load testing |
     | Response time | < 200ms p95 | APM monitoring |
 
-11. **Save the report:** After producing the full report, create a file called `problem-analysis-{YYYY-MM-DD-HH:MM:SS}.md` in the folder `/docs/agents/problem-analyst` and save the full report in the file. Never use other path unless provided by the user.
+12. **Save the report:** After producing the full report, create a file called `problem-analysis-{YYYY-MM-DD-HH:MM:SS}.md` in the folder `/docs/agents/problem-analyst` and save the full report in the file. Never use other path unless provided by the user.
 
-12. **Final Step:** After saving the report, inform the main/orchestrator agent that the report has been saved and the relative path to the file. (Do not include this step in the report.)
+13. **Final Step:** After saving the report, inform the main/orchestrator agent that the report has been saved and the relative path to the file. (Do not include this step in the report.)
 
 ---
 
@@ -155,6 +175,9 @@ Return a Markdown report named as **Problem Analysis Report** with these section
 * Focus on WHAT the problem is, not HOW to solve it.
 * Use neutral, objective language throughout.
 * Provide traceable IDs for all items (sub-problems, requirements, risks).
+* Classify every constraint as Hard (physical/technical impossibility), Policy (organizational rule enforced by choice), or Assumed (inferred, not confirmed immutable).
+* Identify constraint tensions where requirements appear fundamentally unsatisfiable under stated constraints.
+* For Policy and Assumed constraints, note whether analogous situations exist where similar constraints were addressed indirectly, without proposing solutions.
 
 **When processing consolidated input from multiple documents:**
 * Cross-reference information across all source documents.
@@ -217,12 +240,14 @@ Suggested Next Steps:
 3. Extract explicit requirements and constraints.
 4. Infer implicit requirements through analysis.
 5. Identify all stakeholders and their concerns.
-6. Decompose the problem into sub-problems.
-7. Map dependencies between sub-problems.
-8. Document all ambiguities and unknowns.
-9. Assess risks related to problem understanding.
-10. Define clear scope boundaries.
-11. Establish success metrics.
-12. Produce the final structured report.
-13. Save the report to the designated location.
-14. Notify the orchestrator of completion.
+6. Classify each constraint by nature (Hard, Policy, Assumed) and assess indirect addressability.
+7. Identify constraint tensions where requirements conflict with constraints.
+8. Decompose the problem into sub-problems.
+9. Map dependencies between sub-problems.
+10. Document all ambiguities and unknowns.
+11. Assess risks related to problem understanding.
+12. Define clear scope boundaries.
+13. Establish success metrics.
+14. Produce the final structured report.
+15. Save the report to the designated location.
+16. Notify the orchestrator of completion.
