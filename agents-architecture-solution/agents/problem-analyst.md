@@ -34,6 +34,13 @@ Perform a comprehensive problem analysis that:
 * Problem statement provided by the user (textual description, user story, business case).
 * Optional context documents (existing architecture diagrams, system documentation, business requirements).
 * Optional user instructions (focus areas, priority concerns, specific constraints to consider).
+* **Consolidated input from input folder**: When provided via `--input-folder`, the input will contain:
+  - Multiple markdown documents with clear source file references
+  - Visual context descriptions from analyzed diagrams (PNG, JPG, SVG, WebP, Mermaid, Drawio)
+  - Extracted content from PDF documents
+  - Optional additional inline context
+
+When receiving consolidated input, treat ALL documents as complementary sources of truth. Cross-reference information across documents and note any inconsistencies or conflicts in the Ambiguities section.
 
 If no problem statement is detected, explicitly request it before proceeding.
 
@@ -148,6 +155,15 @@ Return a Markdown report named as **Problem Analysis Report** with these section
 * Focus on WHAT the problem is, not HOW to solve it.
 * Use neutral, objective language throughout.
 * Provide traceable IDs for all items (sub-problems, requirements, risks).
+
+**When processing consolidated input from multiple documents:**
+* Cross-reference information across all source documents.
+* Use visual context from diagrams to inform system understanding.
+* Note the source document for each extracted requirement or constraint.
+* Identify and document conflicts or inconsistencies between documents.
+* Prioritize explicit statements over inferred information from diagrams.
+* Reference diagram descriptions when documenting technical constraints or architecture.
+* Treat PDF content with the same rigor as markdown documents.
 
 ---
 

@@ -81,6 +81,13 @@ Generated on: YYYY-MM-DD HH:MM:SS
 6. The recommended solution MUST prioritize: ELEGANCE, SIMPLICITY, PERFORMANCE, and LOW COST
 7. DO NOT estimate times or durations. AVOID vague language such as "probably safe" or "should be fine"
 8. Solutions MUST be pragmatic and appropriate for enterprise systems addressing real-world scenarios
+9. When `--input-folder` is provided:
+   a) Validate the folder exists before processing
+   b) Process ALL supported file types found in the folder (*.md, *.png, *.jpg, *.jpeg, *.svg, *.webp, *.pdf., *.mmd, *.drawio)
+   c) NEVER modify or delete files in the input folder
+   d) Include source filename references in the consolidated output
+   e) For images, provide detailed descriptions of visual elements (boxes, arrows, labels, flows)
+   f) If the input folder is empty or contains no supported files, return an error and request valid input
 
 ### MANDATORY AGENT SEPARATION
 
@@ -91,17 +98,57 @@ Generated on: YYYY-MM-DD HH:MM:SS
 
 ## Execution Workflow
 
+**Phase 0: Input Processing (Coordinator - YOU)**
+
+If `--input-folder` flag is provided:
+
+1. Validate the input folder exists and is readable
+2. List all files in the input folder
+3. Process files by type:
+   - **Markdown files (*.md)**: Read each file and concatenate content with clear separators indicating the source filename
+   - **Image files (*.png, *.jpg, *.jpeg, *.svg, *.webp)**: Read each image and generate a textual description of its visual content (diagrams, architecture, flows). Include the description with a reference to the original filename
+   - **Diagrams file (*.mmd, *.drawio)**: Read and extract content from each Diagram file
+   - **PDF files (*.pdf)**: Read and extract content from each PDF file
+4. Consolidate all processed content into a structured input document with sections:
+   ```
+   # Problem Documentation from Input Folder
+
+   ## Source: <input-folder-path>
+
+   ### Document: <filename.md>
+   <content>
+
+   ### Document: <filename.md>
+   <content>
+
+   ### Visual Context: <diagram.png>
+   <description of what the diagram shows>
+
+   ### Document: <filename.pdf>
+   <extracted content>
+   ```
+5. If an inline problem statement is also provided, append it as an additional section:
+   ```
+   ### Additional Context (Inline)
+   <inline problem statement>
+   ```
+6. Store the consolidated content to be passed to the problem-analyst in Phase 2
+
+If `--input-folder` is NOT provided:
+- Use the inline problem statement directly as input for Phase 2
+
 **Phase 1: Task(solution-orchestrator) - Initialization**
 
-1. Read user-provided problem statement
+1. Read user-provided problem statement OR consolidated input from Phase 0
 2. Read user flags and normalize paths. Respect --output-folder when provided. If not provided, use the default locations defined by the orchestrator specification
 3. Create only the directories required by the orchestrator specification. Do not invent extra levels like output or reports unless the orchestrator specification itself requires them
 4. Initialize **SOLUTION-MANIFEST.md** in the orchestrator directory with an empty index structure (title, absolute path, agent, timestamp)
 
 **Phase 2: Task(problem-analyst) - Problem Analysis**
 
-1. Task(problem-analyst) receives the problem statement and produces a comprehensive **Problem Analysis Report**
-2. After completion, YOU MUST invoke Task(solution-orchestrator) to register the report in SOLUTION-MANIFEST.md
+1. Task(problem-analyst) receives the problem statement (inline OR consolidated from input folder) and produces a comprehensive **Problem Analysis Report**
+2. When passing input from `--input-folder`, include ALL consolidated content from Phase 0, preserving document structure and visual context descriptions
+3. After completion, YOU MUST invoke Task(solution-orchestrator) to register the report in SOLUTION-MANIFEST.md
 
 **Phase 3: Task(requirements-extractor) - Requirements Extraction**
 
@@ -142,9 +189,31 @@ Generated on: YYYY-MM-DD HH:MM:SS
 ## Data Flow Between Agents
 
 ```
-Problem Statement (User Input)
-        |
-        v
+User Input
+    |
+    +------------------+------------------+
+    |                  |                  |
+    v                  v                  v
+Inline String    --input-folder     --output-folder
+    |                  |                  |
+    |                  v                  |
+    |        +------------------+         |
+    |        | Phase 0:         |         |
+    |        | Read *.md files  |         |
+    |        | Analyze images   |         |  
+    |        | Analyze Diagrams |         | 
+    |        | Extract PDFs     |         |
+    |        | Consolidate      |         |
+    |        +------------------+         |
+    |                  |                  |
+    +--------+---------+                  |
+             |                            |
+             v                            |
+    Consolidated Problem Input            |
+             |                            |
+             +----------------------------+
+             |
+             v
 +------------------+
 | problem-analyst  |-----> Problem Analysis Report
 +------------------+
@@ -180,7 +249,44 @@ Cost Evaluation     Technology Stack
 
 ## Usage Examples
 
-Use `$ARGUMENTS` as the problem statement and, if provided, the output files path.
+Use `$ARGUMENTS` as the problem statement and, if provided, the output files path or input folder path.
+
+### Supported Flags
+
+| Flag | Description |
+|------|-------------|
+| `--output-folder=<path>` | Custom directory for all generated reports |
+| `--input-folder=<path>` | Directory containing problem documentation (markdown files and diagrams) |
+
+### Input Modes
+
+The command supports two input modes:
+
+**Mode 1: Inline Problem Statement**
+Pass the problem description directly as a string argument.
+
+**Mode 2: Input Folder (--input-folder)**
+Point to a directory containing structured problem documentation. The folder can include:
+- `*.md` files: Problem descriptions, requirements, context documents
+- `*.png`, `*.jpg`, `*.jpeg`, `*.svg`, `*.webp, *.mmd, *.drawio` files: Architecture diagrams, system diagrams, flowcharts
+- `*.pdf` files: Specification documents, reports
+
+When `--input-folder` is provided:
+1. All markdown files are read and concatenated as context
+2. All image files are analyzed and their descriptions are included as visual context
+3. PDF files are processed and their content is extracted
+4. The consolidated content becomes the input for the problem-analyst
+
+**Folder Structure Example:**
+```
+input-docs/
+├── problem-description.md      # Main problem statement
+├── existing-architecture.md    # Current system documentation
+├── requirements.md             # Known requirements
+├── system-diagram.png          # Architecture diagram
+├── data-flow.svg               # Data flow diagram
+└── specifications.pdf          # Detailed specifications
+```
 
 NEVER use any other paths to save reports, files, or manifests unless they are explicitly provided by the user. Do not create subfolders such as `reports` or `output`.
 
@@ -197,6 +303,15 @@ FOLLOW EXACTLY the output pattern defined below.
 
 # Run with explicit constraints
 /run-architecture-solution "Build an event-driven order processing system that handles 10,000 orders per hour with guaranteed delivery and audit trail. Must integrate with legacy ERP system via SOAP."
+
+# Run with input folder containing documentation
+/run-architecture-solution --input-folder=./problem-docs
+
+# Run with both input and output folders
+/run-architecture-solution --input-folder=./problem-docs --output-folder=./architecture-output
+
+# Run with input folder and additional inline context
+/run-architecture-solution --input-folder=./legacy-system-docs "Additionally, we need to consider GDPR compliance and multi-region deployment."
 ```
 
 ## Negative Instructions
@@ -238,7 +353,22 @@ FOLLOW EXACTLY the output pattern defined below.
     * All solutions MUST be evaluated for cost-effectiveness.
     * Preference: Lower-cost solutions that meet requirements over expensive "enterprise" solutions.
 
+11. NEVER modify, delete, or write to the `--input-folder` directory.
+    * The input folder is READ-ONLY.
+    * All outputs go to the designated output locations, never back to input.
+
+12. NEVER skip or ignore files in the input folder.
+    * Process ALL supported file types.
+    * If a file cannot be read, log a warning but continue with other files.
+    * Report any unprocessable files in the consolidated output.
+
 ## Observations
+
+**Input Folder Processing Notes:**
+- When processing images, describe what they depict: system components, data flows, connections, labels, and any text visible in the diagram
+- Preserve the hierarchical structure of information when consolidating multiple documents
+- If documents reference each other (e.g., "see diagram X"), maintain those references in the consolidated output
+- The consolidated input may be large; ensure all relevant information is passed to the problem-analyst
 
 **Ultrathink** each step of the workflow and determine the clearest instructions for every agent so they can complete their tasks. As the coordinator/master (YOU), you MUST provide all necessary context to each agent. To do this, read every agent specification, understand step by step what each agent must do, and pass along the specific inputs, constraints, and paths they require to succeed.
 
